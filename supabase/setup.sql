@@ -161,3 +161,4 @@ create policy "admin deletes exam files" on storage.objects for delete to authen
 -- insert into public.admins (user_id) select id from auth.users where email = 'te@pelda.hu';
 
 -- 2. lépés: futtasd a supabase/quiz-reports.sql-t is (elméleti teszt + hibajelzések).
+-- 3. lépés: futtasd a supabase/quiz-leaves.sql-t is (teszt közbeni elkattintások).

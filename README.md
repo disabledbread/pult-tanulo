@@ -18,11 +18,11 @@ A lépéseket a **grandMA2 onPC**-ben kell megcsinálni — ez az oldal mellette
 - Hibajelzés: minden lépésnél és leckénél zászló gomb, megjegyzéssel; az admin oldalon látszik (Megoldva / Törlés)
 - „Folytatás” menü, Profil oldal
 - Záróvizsga két részben: 1. elméleti teszt (30 véletlen kérdés, időmérés, legalább 80%, bármennyi próba), 2. a .show.gz feltöltése — az oktató az oldalon ad visszajelzést (Elfogadva / Javítandó)
-- Admin oldal (lap alja → Admin): mindenki haladása %-ban, vizsgák letöltése és értékelése
+- Admin oldal (lap alja → Admin): mindenki haladása %-ban és a tanulással töltött idő (összesen és leckénként), az elméleti teszt eredményei idővel és azzal, hányszor hagyta el a tanuló az oldalt teszt közben, vizsgák letöltése és értékelése, hibajelzések
 
 ## Szerver (Supabase)
 - A kapcsolat adatai: `assets/js/config.js` (csak a nyilvános *anon* kulcs — a service_role kulcs SOHA ne kerüljön ide).
-- Adatbázis-beállítás: `supabase/setup.sql`, utána `supabase/quiz-reports.sql` (egyszer kell lefuttatni a Supabase SQL Editorban).
+- Adatbázis-beállítás: `supabase/setup.sql`, utána `supabase/quiz-reports.sql`, majd `supabase/quiz-leaves.sql` (egyszer kell lefuttatni a Supabase SQL Editorban).
 - Admin: Supabase → Authentication → Users → új felhasználó, majd felvétel az `admins` táblába (lásd a setup.sql végét).
 - A záróvizsga feladatlistája: `assets/js/data/exam.js`.
 

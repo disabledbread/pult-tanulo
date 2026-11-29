@@ -45,7 +45,7 @@
 
   /* On every page load: nobody is logged in. If the previous person left unsaved
      progress here, send it to their account, then forget it locally. */
-  (() => {
+  const startupFlush = (() => {
     let owner = ls.get(OWNER_KEY), dirty = ls.get(DIRTY_KEY) === '1';
     let legacy = null;
     try { legacy = JSON.parse(ls.get('ma2tanulo:user') || 'null'); } catch (e) { legacy = null; }
@@ -53,7 +53,8 @@
     const snap = JSON.parse(JSON.stringify(MA.store.state));
     [OWNER_KEY, DIRTY_KEY].concat(OLD_KEYS).forEach(ls.del);
     MA.store.replace({});
-    if (ready && owner && C.valid(owner) && dirty && hasProgress(snap)) flushTo(owner, snap).catch(() => {});
+    if (ready && owner && C.valid(owner) && dirty && (hasProgress(snap) || snap.time > 0)) return flushTo(owner, snap).catch(() => false);
+    return Promise.resolve(true);
   })();
 
   /* ---------- learner ---------- */
@@ -62,6 +63,7 @@
     const username = C.slug(displayName);
     if (!C.valid(username)) throw new Error('A név legyen legalább 2 betű (ékezet nélkül is jó).');
     C.status = 'syncing'; emit();
+    await startupFlush;            // the previous person's leftover progress is saved first
     const { data, error } = await sb.rpc('learner_load', { p_username: username, p_display: String(displayName).trim() });
     if (error) { C.status = 'error'; emit(); throw new Error('Nem sikerült kapcsolódni a szerverhez.'); }
     MA.store.replace(data.progress || {});
@@ -76,7 +78,7 @@
   };
 
   C.logout = async (reason) => {
-    if (C.user && ls.get(DIRTY_KEY) === '1') { clearTimeout(pushTimer); await saveNow().catch(() => {}); }
+    if (C.user && (timeAdded || ls.get(DIRTY_KEY) === '1')) { timeAdded = false; clearTimeout(pushTimer); await saveNow().catch(() => {}); }
     C.user = null; C.submissions = []; C.quiz = []; C.loggedOutReason = reason || null;
     MA.quizRun = null;
     ls.del(OWNER_KEY); ls.del(DIRTY_KEY);
@@ -117,7 +119,20 @@
     }, now ? 0 : 1500);
   };
   MA.onSave = () => { if (C.user) { ls.set(DIRTY_KEY, '1'); C.push(); } };
-  window.addEventListener('pagehide', () => { if (C.user && ls.get(DIRTY_KEY) === '1') C.push(true); });
+
+  /* ---------- learning time: counts while logged in and the page is visible ---------- */
+  const TICK_S = 10;
+  let timeAdded = false, sinceSync = 0;
+  const lessonNow = () => { const m = /^#\/lecke\/([^/?]+)/.exec(location.hash); return m ? decodeURIComponent(m[1]) : null; };
+  const syncTime = (now) => { if (C.user && timeAdded) { timeAdded = false; sinceSync = 0; ls.set(DIRTY_KEY, '1'); C.push(now); } };
+  setInterval(() => {
+    if (!C.user || document.hidden) return;
+    MA.store.addTime(TICK_S, lessonNow());
+    timeAdded = true; sinceSync += TICK_S;
+    if (sinceSync >= 60) syncTime();
+  }, TICK_S * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) syncTime(true); });
+  window.addEventListener('pagehide', () => { syncTime(true); if (C.user && ls.get(DIRTY_KEY) === '1') C.push(true); });
 
   /* ---------- inactivity: 10 minutes without touching the page = logged out ---------- */
   let lastAct = Date.now();
@@ -139,9 +154,11 @@
     if (error) throw new Error('Nem sikerült elindítani a tesztet: ' + error.message);
     return data;                     // { id, started_at }
   };
-  C.quizFinish = async (id, score, total, answers) => {
+  C.quizFinish = async (id, score, total, answers, leaves, awayS) => {
     if (!ready || !C.user) throw new Error('Kiléptél — a teszt nem lett beadva.');
-    const { data, error } = await sb.rpc('learner_quiz_finish', { p_username: C.user.username, p_id: id, p_score: score, p_total: total, p_answers: answers });
+    const args = { p_username: C.user.username, p_id: id, p_score: score, p_total: total, p_answers: answers };
+    let { data, error } = await sb.rpc('learner_quiz_finish', Object.assign({ p_leaves: leaves || 0, p_away_s: awayS || 0 }, args));
+    if (error && /function|PGRST202/i.test((error.code || '') + ' ' + (error.message || ''))) ({ data, error } = await sb.rpc('learner_quiz_finish', args)); // database not updated yet
     if (error) throw new Error('A beadás nem sikerült: ' + error.message);
     await C.refresh();
     return data;                     // { id, duration_s, score, total, passed, ... }

@@ -86,7 +86,14 @@
     setLast(lid) { state.last = lid; save(); },
     pos() { return state.pos || null; },
     setPos(lid, sid) { state.pos = { l: lid, s: sid, t: Date.now() }; state.last = lid; save(); },
-    reset() { state = blank(); save(); },
+    reset() { const t = state.time, lt = state.lt; state = blank(); if (t) { state.time = t; state.lt = lt || {}; } save(); },   // learning time is kept
+    /* learning time in seconds (total + per lesson); written locally, synced by cloud.js */
+    time() { return state.time || 0; },
+    addTime(sec, lid) {
+      state.time = (state.time || 0) + sec;
+      if (lid) { state.lt = state.lt || {}; state.lt[lid] = (state.lt[lid] || 0) + sec; }
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    },
     /* replace local progress with another state (e.g. from the server) */
     replace(next) { state = Object.assign(blank(), next || {}); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } },
     /* merge server progress into local: union of ticks, newest position wins */
@@ -103,7 +110,20 @@
     ['steps', 'quiz', 'done'].forEach((k) => { out[k] = Object.assign({}, (remote || {})[k] || {}, (local || {})[k] || {}); });
     const rp = remote && remote.pos, lp = local && local.pos;
     if (rp && (!lp || (rp.t || 0) > (lp.t || 0))) { out.pos = rp; out.last = remote.last || rp.l; }
+    // learning time only grows: keep the larger value (total and per lesson)
+    const L = local || {}, R = remote || {};
+    out.time = Math.max(L.time || 0, R.time || 0);
+    out.lt = Object.assign({}, R.lt || {});
+    Object.keys(L.lt || {}).forEach((k) => { out.lt[k] = Math.max(out.lt[k] || 0, L.lt[k]); });
     return out;
+  };
+
+  /* "3 ó 25 p" / "25 p" / "< 1 p" */
+  MA.hm = (sec) => {
+    const m = Math.floor((sec || 0) / 60);
+    if (m < 1) return sec ? '< 1 p' : '0 p';
+    const h = Math.floor(m / 60);
+    return h ? `${h} ó ${m % 60} p` : `${m} p`;
   };
 
   /* progress of any saved state (used by the admin page) */

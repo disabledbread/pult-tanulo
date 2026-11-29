@@ -142,7 +142,7 @@
       <section class="wrap" style="padding-bottom:40px">
         <div class="prof-top">
           <div class="win"><div class="win-title gray"><span class="ball"></span>Haladás</div>
-            <div class="win-body"><b class="big">${pctTxt(total)}</b>${bar(total)}<p class="muted small">${SYNC[C.status] || ''}</p></div></div>
+            <div class="win-body"><b class="big">${pctTxt(total)}</b>${bar(total)}<p class="muted small">⏱ ${MA.hm(MA.store.time())} tanulással · ${SYNC[C.status] || ''}</p></div></div>
           <div class="win"><div class="win-title gray"><span class="ball"></span>Záróvizsga</div>
             <div class="win-body">${last ? `${chip(last.status)}<p class="muted small">Beküldve: ${fmt(last.created_at)}</p>` : '<p class="muted small">Még nem küldtél be vizsgát.</p>'}
             <a class="btn btn-sm" href="#/vizsga">Vizsga oldal</a></div></div>
@@ -256,8 +256,11 @@
   const quizCell = (att) => {
     const b = bestOf(att);
     if (!b) return '<span class="muted">—</span>';
-    return `<div class="adm-qz"><b>${b.score}/${b.total}</b><span>${qpct(b)}% · ⏱ ${mmss(b.duration_s)}</span>${okChip(b)}${att.length > 1 ? `<span class="muted small">${att.length} próba</span>` : ''}</div>`;
+    const anyLeaves = att.some((a) => a.leaves > 0);
+    return `<div class="adm-qz"><b>${b.score}/${b.total}</b><span>${qpct(b)}% · ⏱ ${mmss(b.duration_s)}</span>${okChip(b)}${b.leaves ? `<span class="adm-leave">⚠ ${b.leaves}× elhagyta</span>` : anyLeaves ? '<span class="adm-leave">⚠ más próbán elhagyta</span>' : ''}${att.length > 1 ? `<span class="muted small">${att.length} próba</span>` : ''}</div>`;
   };
+  const leaveCell = (a) => (!a.finished_at ? '' : a.leaves ? `<span class="adm-leave">⚠ ${a.leaves}× · ${mmss(a.away_s)}</span>` : '<span class="muted">nem</span>');
+  const timeOf = (l) => ((l.progress && l.progress.time) || 0);
   const counts = (D) => ({
     waiting: D.subs.filter((x) => x.status === 'bekuldve' && D.latest[x.username] === x).length,
     openRep: D.reports.filter((r) => r.status !== 'megoldva').length,
@@ -348,6 +351,7 @@
       <div class="adm-kpis">
         ${kpi(learners.length, 'tanuló')}
         ${kpi(pctTxt(avg), 'átlagos haladás')}
+        ${kpi(MA.hm(learners.reduce((a, l) => a + timeOf(l), 0)), 'tanulással töltött idő (összesen)')}
         ${kpi(`${c.passed}/${learners.length}`, 'átment az elméleti teszten')}
         ${kpi(c.waiting, 'show vár ellenőrzésre', '#/admin/vizsgak', c.waiting > 0)}
         ${kpi(c.openRep, 'nyitott hibajelzés', '#/admin/jelzesek', c.openRep > 0)}
@@ -358,11 +362,12 @@
           <option value="active"${adm.sort === 'active' ? ' selected' : ''}>Utoljára aktív</option>
           <option value="name"${adm.sort === 'name' ? ' selected' : ''}>Név</option>
           <option value="pct"${adm.sort === 'pct' ? ' selected' : ''}>Haladás</option>
+          <option value="time"${adm.sort === 'time' ? ' selected' : ''}>Tanulási idő</option>
           <option value="quiz"${adm.sort === 'quiz' ? ' selected' : ''}>Elméleti teszt</option>
         </select></label>
       </div>
       <div class="sheet-wrap"><table class="sheet adm-table click">
-        <thead><tr><th>Név</th><th>Haladás</th><th>Hol tart</th><th>Aktív</th><th>Elméleti teszt</th><th>Show vizsga</th><th></th></tr></thead>
+        <thead><tr><th>Név</th><th>Haladás</th><th>Tanulási idő</th><th>Hol tart</th><th>Aktív</th><th>Elméleti teszt</th><th>Show vizsga</th><th></th></tr></thead>
         <tbody id="admRows"></tbody>
       </table></div>`);
     const rows = () => {
@@ -371,16 +376,18 @@
       const list = learners.filter((l) => !q || l.username.includes(q) || C.slug(l.display_name || '').includes(q)).slice().sort((a, b) =>
         adm.sort === 'name' ? String(a.display_name || a.username).localeCompare(String(b.display_name || b.username), 'hu')
           : adm.sort === 'pct' ? (b.pct || 0) - (a.pct || 0)
+            : adm.sort === 'time' ? timeOf(b) - timeOf(a)
             : adm.sort === 'quiz' ? best(b) - best(a)
               : new Date(b.updated_at) - new Date(a.updated_at));
       $('#admRows', app).innerHTML = list.length ? list.map((l) => `<tr data-u="${esc(l.username)}" tabindex="0">
           <td><b>${esc(l.display_name || l.username)}</b><br><span class="muted small">${esc(l.username)}</span></td>
           <td class="adm-pct">${bar(l.pct)}<span>${pctTxt(l.pct)}</span></td>
+          <td class="nowrap">⏱ ${MA.hm(timeOf(l))}</td>
           <td>${esc(lessonTitle(l.current_lesson))}</td>
           <td class="nowrap">${ago(l.updated_at)}</td>
           <td>${quizCell(finished(D.quiz, l.username))}</td>
           <td>${D.latest[l.username] ? chip(D.latest[l.username].status) : '<span class="muted">—</span>'}</td>
-          <td class="go">›</td></tr>`).join('') : `<tr><td colspan="7" class="muted">${learners.length ? 'Nincs találat.' : 'Még senki nem lépett be.'}</td></tr>`;
+          <td class="go">›</td></tr>`).join('') : `<tr><td colspan="8" class="muted">${learners.length ? 'Nincs találat.' : 'Még senki nem lépett be.'}</td></tr>`;
       bindRows(app);
     };
     rows();
@@ -401,12 +408,14 @@
     const st = l.progress || {};
     const E = MA.exam;
 
-    const tile = (x) => { const p = MA.progressOf(st, x); return `<div class="ltile${p.pct === 1 ? ' done' : ''}" title="${esc(x.title)}"><span class="num">${x.id}</span><span class="t">${esc(x.title)}</span>${bar(p.pct)}<span class="v">${p.pct === 1 ? '✓' : `${p.n}/${p.total}`}</span></div>`; };
+    const lt = st.lt || {};
+    const tile = (x) => { const p = MA.progressOf(st, x); const t = lt[x.id] || 0; return `<div class="ltile${p.pct === 1 ? ' done' : ''}" title="${esc(x.title)} — ${MA.hm(t)}"><span class="num">${x.id}</span><span class="t">${esc(x.title)}</span>${bar(p.pct)}<span class="v">${p.pct === 1 ? '✓' : `${p.n}/${p.total}`}</span><span class="tm">${t ? '⏱ ' + MA.hm(t) : ''}</span></div>`; };
     const core = ui().lessons().filter((x) => !MA.isExtra(x)), extra = ui().lessons().filter((x) => MA.isExtra(x));
     const tryRow = (a) => `<tr><td class="nowrap">${fmt(a.started_at)}</td>
         <td>${a.finished_at ? `<b>${a.score}/${a.total}</b> (${qpct(a)}%)` : '<span class="muted">félbehagyva</span>'}</td>
         <td class="nowrap">${a.finished_at ? '⏱ ' + mmss(a.duration_s) : '—'}</td>
         <td>${a.finished_at ? okChip(a) : ''}</td>
+        <td class="nowrap">${leaveCell(a)}</td>
         <td>${a.finished_at && (a.answers || []).length ? `<details><summary>Válaszok</summary><ol class="qz-ans">${a.answers.map((x) => `<li class="${x.ok ? 'ok' : 'bad'}">${esc(x.q)}<br><span class="small">${x.pick === null ? 'nem válaszolt' : esc(x.pick)}${x.ok ? '' : ` → helyes: ${esc(x.correct)}`}</span></li>`).join('')}</ol></details>` : ''}</td></tr>`;
     const review = (s) => `<form class="review win" data-id="${s.id}">
         <div class="win-title gray"><span class="ball"></span>Beküldve: ${fmt(s.created_at)} · ${chip(s.status)}</div>
@@ -433,14 +442,15 @@
     shell(app, D, 'tanulok', esc(l.display_name || username), `<a href="#/admin">‹ Tanulók</a> · <code>${esc(username)}</code> · utoljára aktív: ${ago(l.updated_at)}`, `
       <div class="adm-kpis">
         ${kpi(pctTxt(l.pct), 'haladás (alapleckék)')}
+        ${kpi(MA.hm(timeOf(l)), 'tanulással töltött idő')}
         ${kpi(esc(l.current_lesson || '—'), esc(MA.byId[l.current_lesson] ? MA.byId[l.current_lesson].title : 'hol tart'))}
         ${kpi(best ? `${best.score}/${best.total}` : '—', best ? `elméleti teszt · ${qpct(best)}% · ⏱ ${mmss(best.duration_s)}` : 'elméleti teszt', '#sec-quiz', best && !best.passed)}
         ${kpi(latest ? (STATUS[latest.status] || [latest.status])[0] : '—', 'show vizsga', '#sec-exam', !!latest && latest.status === 'bekuldve')}
         ${kpi(openReps, 'nyitott hibajelzés', '#sec-rep', openReps > 0)}
       </div>
-      ${sec('quiz', 'Elméleti teszt', `${done.length} beadott · ${tries.length - done.length} félbehagyott`, tries.length ? `<div class="sheet-wrap"><table class="sheet adm-table qz-hist"><thead><tr><th>Mikor</th><th>Eredmény</th><th>Idő</th><th></th><th></th></tr></thead><tbody>${tries.map(tryRow).join('')}</tbody></table></div>` : '<p class="muted">Még nem írta meg.</p>', true)}
+      ${sec('quiz', 'Elméleti teszt', `${done.length} beadott · ${tries.length - done.length} félbehagyott`, tries.length ? `<div class="sheet-wrap"><table class="sheet adm-table qz-hist"><thead><tr><th>Mikor</th><th>Eredmény</th><th>Idő</th><th></th><th>Elhagyta az oldalt</th><th></th></tr></thead><tbody>${tries.map(tryRow).join('')}</tbody></table></div>` : '<p class="muted">Még nem írta meg.</p>', true)}
       ${sec('exam', 'Gyakorlati vizsga (show)', `${mine.length} beküldés`, (mine.length ? mine.map(review).join('') : '<p class="muted">Még nem küldött be vizsgát.</p>') + '<p class="muted small adm-howto">Megnézés: töltsd le, másold a shows mappába (Start menü → <b>Open Show Folder grandMA2 onPC</b>), majd onPC-ben Backup → Load Show. Előtte mentsd, amin dolgozol.</p>', mine.length > 0)}
-      ${sec('progress', 'Haladás leckénként', esc(lessonTitle(l.current_lesson)), `<h4 class="adm-sub">Alapleckék</h4><div class="ltiles">${core.map(tile).join('')}</div><h4 class="adm-sub">Extrák</h4><div class="ltiles">${extra.map(tile).join('')}</div>`, true)}
+      ${sec('progress', 'Haladás leckénként', `⏱ ${MA.hm(timeOf(l))} · ${esc(lessonTitle(l.current_lesson))}`, `<h4 class="adm-sub">Alapleckék</h4><div class="ltiles">${core.map(tile).join('')}</div><h4 class="adm-sub">Extrák</h4><div class="ltiles">${extra.map(tile).join('')}</div>`, true)}
       ${sec('rep', `${MA.icon.flag} Hibajelzései`, `${myReps.length} db`, myReps.length ? `<div class="sheet-wrap"><table class="sheet adm-table rep-table"><thead><tr><th>Mikor</th><th>Hol</th><th>Megjegyzés</th><th></th></tr></thead><tbody>${myReps.map((r) => reportRow(D, r, false)).join('')}</tbody></table></div>` : '<p class="muted">Nem jelzett hibát.</p>', openReps > 0)}
       <div class="adm-danger"><span class="muted small">A tanuló törlése a haladását, a tesztjeit, a hibajelzéseit és a beküldött vizsgáit is törli.</span><button class="btn btn-sm btn-ghost" id="admDel" type="button">Tanuló törlése</button></div>`);
 
