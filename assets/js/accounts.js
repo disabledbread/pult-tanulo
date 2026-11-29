@@ -91,7 +91,6 @@
     if (left <= 0) {
       if (idleEl) { idleEl.remove(); idleEl = null; }
       if (C.user) { await C.logout('idle'); closeGate(); ui().route(); }
-      if (C.adminActive) { await C.admin.logout(); if (location.hash.startsWith('#/admin')) ui().route(); ui().toast(`Admin: ${C.IDLE_MIN} perc tétlenség miatt kiléptél`); }
       return;
     }
     if (!warn) { if (idleEl) { idleEl.remove(); idleEl = null; } return; }
@@ -331,7 +330,7 @@
         <div class="win-title"><span class="ball"></span>Admin</div>
         <div class="login-form"><input id="admEmail" type="email" placeholder="Email" autocomplete="username" required>
         <input id="admPass" type="password" placeholder="Jelszó" autocomplete="current-password" required>
-        <p class="muted small">Biztonság: az oldal frissítésekor és ${C.IDLE_MIN} perc tétlenség után az admin is kilép.</p>
+        <p class="muted small">Ezen a gépen belépve maradsz, amíg a <b>Kilépés</b> gombot meg nem nyomod. Közös gépen mindig lépj ki.</p>
         <div class="login-err" id="admErr" role="alert"></div><button class="btn btn-primary" type="submit">Belépés</button></div></form></section>`;
     $('#admForm', app).addEventListener('submit', async (e) => {
       e.preventDefault();

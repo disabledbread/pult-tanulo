@@ -4,9 +4,10 @@
   const MA = window.MA;
   const cfg = window.MA_CONFIG || {};
   const ready = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient);
-  /* The admin session lives only in memory: a reload logs the admin out too. */
+  /* The admin stays logged in on this computer until "Kilépés" (no reload / idle logout).
+     Learners are separate: their login is memory-only (see below). */
   const sb = ready ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-    auth: { persistSession: false, autoRefreshToken: true }
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'ma2tanulo:admin-session' }
   }) : null;
 
   /* The learner "login" also lives only in memory: reload = logged out, so the next
@@ -141,7 +142,7 @@
     window.addEventListener(ev, C.touch, { passive: true, capture: true }));
   C.onIdle = null;        // accounts.js shows the warning / handles the timeout
   setInterval(() => {
-    if (!C.user && !C.adminActive) return;
+    if (!C.user) return;            // only learners are logged out for inactivity
     C.idleLeft = Math.max(0, IDLE_MS - (Date.now() - lastAct));
     if (C.onIdle) C.onIdle(C.idleLeft, C.idleLeft <= WARN_MS);
   }, 1000);

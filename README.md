@@ -14,7 +14,7 @@ A lépéseket a **grandMA2 onPC**-ben kell megcsinálni — ez az oldal mellette
 - Rövid kvízek, „A színházban” tippek
 - Témakörök (gyors receptek), Billentyűk, Szótár
 - Belépés csak névvel (jelszó/email nélkül): a haladás a szerverre mentődik, bármelyik gépről folytatható
-- Biztonság közös gépen: oldal-frissítéskor és 10 perc tétlenség után automatikus kilépés (az admin is)
+- Biztonság közös gépen: a tanulók oldal-frissítéskor és 10 perc tétlenség után automatikusan kilépnek (az admin a Kilépés gombig belépve marad)
 - Hibajelzés: minden lépésnél és leckénél zászló gomb, megjegyzéssel; az admin oldalon látszik (Megoldva / Törlés)
 - „Folytatás” menü, Profil oldal
 - Záróvizsga két részben: 1. elméleti teszt (30 véletlen kérdés, időmérés, legalább 80%, bármennyi próba), 2. a .show.gz feltöltése — az oktató az oldalon ad visszajelzést (Elfogadva / Javítandó)
