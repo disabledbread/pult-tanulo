@@ -189,3 +189,4 @@ a.adm-kpi:hover { border-color: var(--ma); }
 .qz-leave { color: #ff8a80; font-weight: 600; }
 .qz-bar .qz-leave { font-size: 13.5px; }
 .qz-warn { padding: 8px 10px; border: 1px solid var(--gold); border-radius: 4px; background: #1a1500; color: var(--ma); font-size: 14px; }
+.footer .ver { font-family: var(--mono); font-size: 12px; color: var(--text-2); }

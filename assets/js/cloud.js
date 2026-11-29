@@ -7,7 +7,7 @@
   /* The admin stays logged in on this computer until "Kilépés" (no reload / idle logout).
      Learners are separate: their login is memory-only (see below). */
   const sb = ready ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'ma2tanulo:admin-session' }
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'ma2tanulo:admin-session', storage: window.localStorage }
   }) : null;
 
   /* The learner "login" also lives only in memory: reload = logged out, so the next

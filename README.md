@@ -37,3 +37,10 @@ Utána: http://localhost:5173/
 
 ---
 Nem hivatalos tanulósegéd. A grandMA2 és az MA Lighting az MA Lighting Technology GmbH védjegyei.
+
+## Új kiadás (frissítés feltöltése)
+Feltöltés előtt futtasd, hogy a böngészők és a telefonra kitett app biztosan az új fájlokat töltsék be (a lap alján látszik a verziószám):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File bump-version.ps1
+```
