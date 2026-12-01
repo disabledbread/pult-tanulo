@@ -15,7 +15,8 @@
       { id: 'prog', name: 'Programozás', sub: 'Groupok és cue-k' },
       { id: 'ml', name: 'Moving lightok', sub: 'Mozgófejek hozzáadása és vezérlése' },
       { id: 'preset', name: 'Presetek és lejátszás', sub: 'Presetek, második sequence, executorok' },
-      { id: 'extra', name: 'Extrák', sub: 'Effektek, offset, direkt kapcsoló, Toggle, Layout, Timecode, MIDI — nem számít bele a %-ba', extra: true }
+      { id: 'halado', name: 'Haladó', sub: 'Effektek, offset, direkt kapcsoló, Toggle, Layout View' },
+      { id: 'extra', name: 'Extrák', sub: 'Timecode és MIDI — nem számít bele a %-ba', extra: true }
     ]
   });
 
@@ -145,6 +146,8 @@
     const pct = MA.store.isDone(lesson.id) ? 1 : total ? n / total : 0;
     return { n, total, pct };
   };
+  /* course lessons (extras excluded) not finished yet — the theory test unlocks when this is empty */
+  MA.missingCore = () => MA.core().filter((l) => MA.lessonProgress(l).pct < 1);
   MA.totalProgress = () => {
     const ls = MA.core();
     if (!ls.length) return 0;

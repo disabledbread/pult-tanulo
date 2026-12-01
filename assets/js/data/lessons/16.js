@@ -1,5 +1,5 @@
 MA.lesson({
-  id: '16', part: 'extra', title: 'Pan/Tilt offset lámpacsere után', en: 'Pan / Tilt Offset', min: 10,
+  id: '16', part: 'halado', title: 'Pan/Tilt offset lámpacsere után', en: 'Pan / Tilt Offset', min: 10,
   lead: 'Lámpacsere után az új mozgófej kicsit máshová néz. Nem kell minden presetet és cue-t újraírni: a lámpának adsz egy offsetet, és az összes pozíció egyszerre javul. A leggyorsabb út: a layoutban, a lámpán.',
   learn: ['Mi az offset és mikor kell', 'Mennyi offset kell? — megmérés presettel', 'Offset beírása a layoutból (jobb klikk / hosszú nyomás)', 'Offset visszaállítása 0-ra'],
   blocks: [

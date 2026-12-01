@@ -196,7 +196,7 @@
           </div></form>
         ${subs.map(subCard).join('')}`;
     }
-    app.innerHTML = head('Záróvizsga', esc(E.title), 'Két részből áll: <b>1.</b> elméleti teszt (kérdések), <b>2.</b> gyakorlati vizsga (show az onPC-ben). A második rész az első teljesítése után nyílik meg.') + `<section class="wrap" style="padding-bottom:40px">
+    app.innerHTML = head('Záróvizsga', esc(E.title), 'Két részből áll: <b>1.</b> elméleti teszt (kérdések), <b>2.</b> gyakorlati vizsga (show az onPC-ben). Az elméleti teszt a tanfolyam összes leckéjének elvégzése után nyílik meg (az Extrák nem kellenek hozzá), a gyakorlati rész pedig a teszt teljesítése után.') + `<section class="wrap" style="padding-bottom:40px">
         ${quizPart}
         <div class="part-head" style="margin-top:22px"><h3>2. rész · Gyakorlati vizsga</h3><span>${E.tasks.length} feladat</span></div>
         <p class="lead" style="margin-top:0">${md(E.intro)}</p>

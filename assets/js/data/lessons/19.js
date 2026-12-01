@@ -1,5 +1,5 @@
 MA.lesson({
-  id: '19', part: 'extra', title: 'Layout View', en: 'Layout View', min: 25,
+  id: '19', part: 'halado', title: 'Layout View', en: 'Layout View', min: 25,
   lead: 'A Layout View-ban a lámpák úgy látszanak, ahogy a színpad fölött lógnak. Rájuk kattintva kijelölöd őket, és egy pillantással látod, mi ég. Két layoutot csinálsz: egyet a dimmereknek, egyet a mozgófejeknek.',
   learn: ['Layouts pool és Layout View', 'Lámpák betárolása egy layoutba', 'Elrendezés: Arrange → Rectangle', 'Kijelölés a layoutban', 'Layout elnevezése, view-ba mentése'],
   blocks: [

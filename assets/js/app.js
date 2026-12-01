@@ -215,7 +215,7 @@
         <p class="eyebrow rv">Lecke ${l.id} · ${partName(l.part)}</p>
         <h1 class="h1 rv rv-d1">${esc(l.title)}</h1>
         <p class="lead rv rv-d2">${md(l.lead)}</p>
-        <div class="l-meta rv rv-d3">${herePos && !q.s ? `<a class="chip go here-chip" href="#/lecke/${l.id}?s=step-${herePos.id}">Itt tartottál: ${herePos.n}. lépés ›</a>` : ''}<span class="chip">${icon.clock} kb. ${l.min} perc</span><span class="chip">${icon.monitor} onPC kell</span><button class="chip chip-flag" type="button" data-flag="" data-title="" title="Hibát találtál ebben a leckében? Jelezd!">${icon.flag} Hibát találtál?</button><span class="chip">${MA.isExtra(l) ? 'Extra lecke' : 'Eredeti fejezet'}: ${esc(l.en)}</span></div>
+        <div class="l-meta rv rv-d3">${herePos && !q.s ? `<a class="chip go here-chip" href="#/lecke/${l.id}?s=step-${herePos.id}">Itt tartottál: ${herePos.n}. lépés ›</a>` : ''}<span class="chip">${icon.clock} kb. ${l.min} perc</span><span class="chip">${icon.monitor} onPC kell</span><button class="chip chip-flag" type="button" data-flag="" data-title="" title="Hibát találtál ebben a leckében? Jelezd!">${icon.flag} Hibát találtál?</button><span class="chip">${MA.isExtra(l) ? 'Extra lecke' : (+l.id <= 14 ? 'Eredeti fejezet' : 'Kiegészítő lecke')}: ${esc(l.en)}</span></div>
         <div class="l-learn win"><h2 class="win-title gray"><span class="ball"></span>Amit megtanulsz</h2><ul>${l.learn.map((x) => `<li>${icon.check}<span>${md(x)}</span></li>`).join('')}</ul></div>
       </header>
       <div class="l-layout"><nav class="l-toc" aria-label="Lecke tartalma">${toc}</nav>

@@ -16,7 +16,7 @@
   const fmt = (d) => (d ? new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d)) : '—');
   const pct = (a) => (a && a.total ? Math.round((a.score / a.total) * 100) : 0);
 
-  /* all quiz questions of the core lessons (00–14) */
+  /* all quiz questions of the core lessons (00–19, extras excluded) */
   const pool = () => MA.core().flatMap((l) => l.blocks.filter((b) => b.t === 'quiz').flatMap((b) => b.items.map((it) => ({ lid: l.id, lt: l.title, ...it }))));
   const build = () => shuffle(pool()).slice(0, COUNT).map((it) => ({
     lid: it.lid, lt: it.lt, q: it.q, why: it.why, pick: null,
@@ -51,6 +51,9 @@
   window.addEventListener('hashchange', () => { if (!onQuizPage()) goAway(); else setTimeout(comeBack, 0); });
   const awaySeconds = (R) => Math.round((R.awayMs + (R.away ? Date.now() - R.awaySince : 0)) / 1000);
 
+  /* the theory test opens only after every course lesson (extras excluded) is finished */
+  const lockNote = (miss) => `<div class="call warn qz-lock"><span class="ci"></span><div><h4>Még zárolva</h4><p>Az elméleti teszt akkor nyílik meg, ha a tanfolyam minden leckéjét elvégezted (az Extrák nem kellenek hozzá). Még hátravan: <b>${miss.length}</b> lecke.</p><div class="topic-links">${miss.map((l) => `<a href="#/lecke/${l.id}">${l.id} ${MA.esc(l.title)}</a>`).join('')}</div></div></div>`;
+
   MA.quiz = {
     mmss, pct,
     /* card on the exam page (part 1) */
@@ -59,11 +62,12 @@
       const passed = C.quizPassed();
       const best = att.reduce((b, a) => (!b || a.score / a.total > b.score / b.total ? a : b), null);
       const running = MA.quizRun;
+      const missing = MA.missingCore();
       const rows = att.map((a) => `<tr><td>${fmt(a.started_at)}</td><td><b>${a.score}/${a.total}</b> (${pct(a)}%)</td><td>${mmss(a.duration_s)}</td><td>${a.passed ? '<span class="chip st st-ok">Sikeres</span>' : '<span class="chip st st-fix">Nem sikerült</span>'}</td></tr>`).join('');
       return `<div class="win qz-card"><div class="win-title"><span class="ball"></span>1. rész · Elméleti teszt</div><div class="win-body">
         <p>${COUNT} kérdés a leckékből, véletlenszerűen. <b>Nincs időkorlát</b>, de mérjük, mennyi ideig tart. A gyakorlati részhez legalább <b>${Math.round(C.PASS * 100)}%</b> kell (${Math.ceil(COUNT * C.PASS)}/${COUNT}). Bármennyiszer nekifuthatsz — az oktató minden próbát lát.</p>
         ${passed ? `<div class="call info"><span class="ci"></span><div><h4>Teljesítve</h4><p>Legjobb eredményed: ${best.score}/${best.total} (${pct(best)}%) · ${mmss(best.duration_s)}. Jöhet a gyakorlati rész.</p></div></div>` : ''}
-        <div class="cta-row" style="margin-top:8px"><a class="btn btn-primary" href="#/vizsga/teszt">${running ? 'Folytatom a tesztet' : att.length ? 'Új próba' : 'Teszt indítása'}</a></div>
+        ${missing.length && !running ? lockNote(missing) : `<div class="cta-row" style="margin-top:8px"><a class="btn btn-primary" href="#/vizsga/teszt">${running ? 'Folytatom a tesztet' : att.length ? 'Új próba' : 'Teszt indítása'}</a></div>`}
         ${att.length ? `<div class="sheet-wrap"><table class="sheet qz-hist"><thead><tr><th>Mikor</th><th>Eredmény</th><th>Idő</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
       </div></div>`;
     },
@@ -72,6 +76,7 @@
     async render(app) {
       const head = `<header class="page-head wrap">${ui().cmdbar('Elméleti teszt')}<h1 class="h1">Elméleti teszt</h1></header>`;
       if (!C.ready || !C.user) { app.innerHTML = head + '<section class="wrap"><p class="muted">Előbb lépj be a neveddel.</p></section>'; return; }
+      if (!MA.quizRun && MA.missingCore().length) { app.innerHTML = head + `<section class="wrap">${lockNote(MA.missingCore())}<div class="cta-row"><a class="btn btn-ghost" href="#/vizsga">Vissza</a></div></section>`; return; }
       if (!MA.quizRun) {
         app.innerHTML = head + `<section class="wrap"><div class="win"><div class="win-title"><span class="ball"></span>Indulhat?</div><div class="win-body">
           <p>${COUNT} kérdés jön. Nincs időkorlát, de az óra az indítással elindul, és az oktató látja, mennyi ideig tartott.</p>

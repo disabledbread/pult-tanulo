@@ -1,5 +1,5 @@
 MA.lesson({
-  id: '15', part: 'extra', title: 'Könnyű effektek', en: 'Effects & Strobe', min: 35,
+  id: '15', part: 'halado', title: 'Könnyű effektek', en: 'Effects & Strobe', min: 35,
   lead: 'Az Effect Editorral magad rakod össze az effekteket: futófény a dimmereken, kör a mozgófejekkel, színváltás, strobe a mozgófejeken — és megtanulod, hogyan kerül cue-ba és hogyan veszed ki a következő cue-ban (Stomp).',
   learn: ['Effects pool és Effect Editor', 'Dimmer chase (futófény)', 'Mozgás: kör a mozgófejekkel', 'Színváltás (szivárvány)', 'Strobe a mozgófejek shutterével', 'Effekt cue-ba tárolása', 'Effekt kivétele a következő cue-ban: Stomp'],
   blocks: [

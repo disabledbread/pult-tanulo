@@ -1,5 +1,5 @@
 MA.lesson({
-  id: '18', part: 'extra', title: 'Toggle gomb készítése', en: 'Executor button: Toggle', min: 15,
+  id: '18', part: 'halado', title: 'Toggle gomb készítése', en: 'Executor button: Toggle', min: 15,
   lead: 'Egy gomb, ami egyszer megnyomva bekapcsol, másodszor kikapcsol. Megcsinálod a „DIM” gombot: egy nyomásra az összes dimmer felgyullad, újabb nyomásra elalszik.',
   learn: ['Mit tud egy executor gomb (Go, Toggle, Flash)', 'Fényállapot tárolása gombra', 'Gomb funkció átállítása az Assign menüben', 'Gomb elnevezése'],
   blocks: [

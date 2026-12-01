@@ -1,5 +1,5 @@
 MA.lesson({
-  id: '17', part: 'extra', title: 'Direkt kapcsoló fixture type', en: 'Non-dim channel (DMX Profile)', min: 25,
+  id: '17', part: 'halado', title: 'Direkt kapcsoló fixture type', en: 'Non-dim channel (DMX Profile)', min: 25,
   lead: 'Saját fixture type egy csak ki-be kapcsolható eszközre: 50% alatt 0, 50% fölött 100% megy ki. Ehhez egy DMX Profile-t (görbét) rajzolsz, és ráteszed a csatornára.',
   learn: ['Mi a direkt kapcsoló (non-dim)', 'DMX Profile a Graph Editorban', 'Saját fixture type egy Dim csatornával', 'Patch új rétegbe', 'Ellenőrzés a DMX sheetben'],
   blocks: [
