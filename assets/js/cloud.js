@@ -228,6 +228,9 @@
     async learners() {
       const { data, error } = await sb.from('learners').select('username, display_name, pct, current_lesson, progress, created_at, updated_at').order('updated_at', { ascending: false });
       if (error) throw error;
+      /* the stored pct was saved by the learner's browser with the lesson list of that time;
+         recompute it from the saved progress so it always follows the current course */
+      (data || []).forEach((r) => { if (r.progress) r.pct = MA.totalOf(r.progress); });
       return data;
     },
     async submissions() {
