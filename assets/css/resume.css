@@ -22,8 +22,6 @@
 @media (max-width: 340px) { .nav-resume small { display: none; } }
 .here-chip:hover { text-decoration: none; border-color: var(--ma); }
 
-.mark-prev { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; font-size: 14.5px; color: var(--text-2); cursor: pointer; }
-.mark-prev input { width: 18px; height: 18px; accent-color: var(--ma); margin: 0; flex: none; }
 
 .pick { display: grid; gap: 6px; }
 .pick-l { background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; }

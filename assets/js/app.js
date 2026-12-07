@@ -65,12 +65,6 @@
     const stepTxt = w.st ? ` — ${w.st.n}. lépés: ${esc(plain(w.st.title))}` : '';
     return `<div class="${cls}"><div><b>${w.saved ? 'Itt tartottál' : 'Következő lecke'}</b><p>${w.l.id} · ${esc(w.l.title)}${stepTxt}</p></div><div class="resume-actions"><a class="btn btn-primary" href="${resumeHref(w)}">${w.saved ? 'Folytatás' : 'Kezdés'}</a><a class="btn btn-ghost btn-sm" href="#/folytatas">Máshonnan folytatnám</a></div></div>`;
   };
-  const markBefore = (lid, sid) => {
-    lessons().forEach((l) => {
-      if (l.id < lid) { MA.stepIds(l).forEach((s) => MA.store.setStep(l.id, s, true)); MA.store.setDone(l.id, true); }
-      else if (l.id === lid) { for (const s of MA.stepIds(l)) { if (s === sid) break; MA.store.setStep(l.id, s, true); } }
-    });
-  };
 
   /* ---------------- RESUME PICKER (#/folytatas) ---------------- */
   const resumePage = () => {
@@ -78,10 +72,9 @@
     const w = where();
     const noMemory = `<div class="call info"><span class="ci">${icon.info}</span><div><h4>Nincs mentett hely</h4><p>Még nincs mentett helyed a fiókodban. Válaszd ki lent, hol tartasz.</p></div></div>`;
     app.innerHTML = `<header class="page-head wrap">${cmdbar('Folytatás')}<h1 class="h1">Honnan folytatod?</h1>
-      <p class="lead">Az oldal megjegyzi a fiókodban, hol tartottál. Ha mégsem, itt kiválaszthatod a leckét és a lépést.</p></header>
+      <p class="lead">Az oldal megjegyzi a fiókodban, hol tartottál. Ha mégsem, itt kiválaszthatod a leckét és a lépést. Ez csak a helyedet állítja be: a haladásod mindig az elvégzett leckékből számít.</p></header>
       <section class="wrap" style="padding-bottom:40px">
         ${hasSaved ? resumeCard() : noMemory}
-        <label class="mark-prev"><input type="checkbox" id="markPrev" checked> <span>Az előtte lévő leckéket és lépéseket jelölje késznek</span></label>
         <div class="pick">${lessons().map((l) => {
           const pr = MA.lessonProgress(l);
           const chip = pr.pct === 1 ? '<span class="chip done">Kész</span>' : pr.n ? `<span class="chip go">${pr.n}/${pr.total}</span>` : `<span class="chip">${pr.total} lépés</span>`;
@@ -93,7 +86,6 @@
       const b = e.target.closest('.pick-s');
       if (!b) return;
       const lid = b.dataset.l, sid = b.dataset.s;
-      if ($('#markPrev').checked) markBefore(lid, sid);
       MA.store.setPos(lid, sid);
       location.hash = `#/lecke/${lid}?s=step-${sid}`;
     });
